@@ -11,7 +11,7 @@ local Catalog, Settings, Player, Dropdown, Skin, Theme, L =
 -- Top-left of the selector row, below the window header.
 local ROW_LEFT, ROW_TOP = 20, -64
 
-local classDrop, specDrop, bracketDrop, inspectLabel
+local classDrop, specDrop, bracketDrop, inspectLabel, viewToggle
 -- What the last refresh measured the dropdown widths for.
 local lastSignature
 -- The inspected player while the window shows them: { unit, name, classKey, buildKey, level, phase, worn }.
@@ -173,6 +173,43 @@ local function createLabel(parent, text)
     return Skin.sectionLabel(Skin.label(parent, 11, "semibold", "muted"), L[text])
 end
 
+--- The "Use in tooltips" toggle, on the second row at the right: pins the route the window shows as the item
+--- tooltip view, or goes back to automatic when it is already pinned.
+local function createViewToggle(parent)
+    local button = CreateFrame("Button", "ForeverBiSTooltipViewButton", parent)
+    button:SetSize(130, 22)
+    button:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -20, -96)
+    Skin.button(button, "secondary")
+    button:SetText(L["Use in tooltips"])
+    button:SetScript("OnClick", function()
+        local route = Selectors.current().route
+        ns.Commands.applyTooltipView(Settings.tooltipView() ~= route and route or nil)
+    end)
+    button:SetScript("OnEnter", function()
+        GameTooltip:SetOwner(button, "ANCHOR_BOTTOM")
+        GameTooltip:SetText(
+            L["Item tooltips show BiS ranks for this class and spec instead of yours."],
+            1,
+            1,
+            1,
+            1,
+            true
+        )
+        GameTooltip:AddLine(
+            L["Now: %s"]:format(ns.Commands.tooltipViewName(Settings.tooltipView())),
+            0.7,
+            0.7,
+            0.7,
+            true
+        )
+        GameTooltip:Show()
+    end)
+    button:SetScript("OnLeave", function()
+        GameTooltip:Hide()
+    end)
+    return button
+end
+
 function Selectors.create(parent)
     lastSignature, inspected = nil, nil
     local classLabel = createLabel(parent, "Class")
@@ -191,6 +228,7 @@ function Selectors.create(parent)
     inspectLabel = Skin.label(parent, 12, "medium", "accent")
     inspectLabel:SetPoint("TOPLEFT", classLabel, "BOTTOMLEFT", 0, -16)
     inspectLabel:SetJustifyH("LEFT")
+    viewToggle = createViewToggle(parent)
 end
 
 --- Syncs the dropdown texts with what the window shows.
@@ -218,4 +256,5 @@ function Selectors.refresh()
         Dropdown.fit(bracketDrop)
     end
     inspectLabel:SetText(inspected and L["Inspecting %s"]:format(inspected.name or "?") or "")
+    Skin.setActive(viewToggle, Settings.tooltipView() == current.route)
 end

@@ -38,7 +38,7 @@ Hover any item (bags, links, vendors, auction house) to see:
 - **your other specs** that want it;
 - **other classes** that want it, one row per class with its icon.
 
-Compact mode keeps the class rows short; hold **Shift** to see them all. Each part toggles with `/bis tooltip spec`, `specs`, `classes` or `compact`. To see the tooltip for another class or spec, use `/bis tooltip view druid feral` (`/bis tooltip view auto` goes back to yours).
+Compact mode keeps the class rows short; hold **Shift** to see them all. Each part toggles with `/bis tooltip spec`, `specs`, `classes` or `compact`. To see the tooltip for another class or spec, use `/bis tooltip view druid feral` (`/bis tooltip view auto` goes back to yours), or pick them in the BiS window and click **Use in tooltips**.
 
 ## ⭐ BiS stars
 

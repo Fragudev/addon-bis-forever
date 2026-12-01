@@ -13,6 +13,7 @@ local SECTIONS = {
         {
             "Choose a class, a spec and a level bracket to see their BiS list. On first open the window picks your class and the spec your talents point to; a class or spec you pick yourself is remembered.",
             "Auto follows your level: the highest bracket at or below it.",
+            "Use in tooltips pins the class and spec you are looking at for the BiS lines on item tooltips; click it again to go back to your own.",
         },
     },
     {

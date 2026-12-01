@@ -117,8 +117,8 @@ Compact mode (on by default) shows two class rows; hold Shift to see them all. E
 
 By default the tooltip is written for your own class and talent spec. `/bis tooltip view <class> [spec]` shows it for
 another class or spec instead (for example `/bis tooltip view druid feral`); that class counts as "your class" for the
-other parts, and its other specs are listed under the class name. `/bis tooltip view auto` goes back to your own. The
-choice is saved per character.
+other parts, and its other specs are listed under the class name. `/bis tooltip view auto` goes back to your own. Or open the window, pick the class and spec you want and click **Use in tooltips** (click it again to go back to
+your own). The choice is saved per character.
 
 ### BiS stars
 
