@@ -1,0 +1,31 @@
+CurseForge/README.md
+  s_194086a4bdcded::t_9565739e29476e 41
+ForeverBiS/App/Commands.lua
+  s_194086a4bdcded::t_f9124a2ad744ff 82-96,101,109
+ForeverBiS/ForeverBiS_Locale.lua
+  s_194086a4bdcded::t_404f75df164810 43-45
+ForeverBiS/UI/Help.lua
+  s_194086a4bdcded::t_9d62ddc6c4d901 16
+ForeverBiS/UI/Selectors.lua
+  s_194086a4bdcded::t_9fccb44f94f578 14,176-212,231,259
+README.md
+  s_194086a4bdcded::t_38401c4420721c 120-121
+tests/tooltip_toggle_spec.lua
+  s_194086a4bdcded::t_02f785b5b709b1 1-137
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "875614daa40f73e538c0e7c48cbf3f9f4380ee5e",
+  "prompts": {},
+  "sessions": {
+    "s_194086a4bdcded": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f3013453-0e76-4dfe-a5e0-9e4810a92df6",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Francis Gutiérrez <fragudev@gmail.com>"
+    }
+  }
+}
