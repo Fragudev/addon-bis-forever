@@ -1,0 +1,51 @@
+CurseForge/README.md
+  s_194086a4bdcded::t_0b69c25b1c584a 41,61
+ForeverBiS/App/Commands.lua
+  s_194086a4bdcded::t_ab48052e199d73 72-99,107-110
+ForeverBiS/Core/Settings.lua
+  s_194086a4bdcded::t_29624aa6efeeff 261-273
+ForeverBiS/ForeverBiS_Locale.lua
+  s_194086a4bdcded::t_93ea1c64f87899 41-44
+ForeverBiS/ForeverBiS_Model.lua
+  s_194086a4bdcded::t_5e867a48ac6464 135-196,245-248,266
+ForeverBiS/ForeverBiS_Tooltip.lua
+  s_194086a4bdcded::t_530c3c0a6a943e 4-5,115-119,219-229,244-252
+README.md
+  s_194086a4bdcded::t_435e43a483710a 118-122,153
+tests/bisgrid_spec.lua
+  s_194086a4bdcded::t_afcff26983376e 281-311
+tests/commands_spec.lua
+  s_194086a4bdcded::t_4f97b222835a40 7,40,170-235
+tests/settings_spec.lua
+  s_194086a4bdcded::t_965ada95649eda 364-396
+tests/tooltip_spec.lua
+  s_194086a4bdcded::t_ee07cee28377b5 362-439
+ForeverBiS/UI/BisGrid.lua
+  s_f7ea149479b579::t_860acb656ae10b 2-3,35-44,48-50,105
+tests/model_spec.lua
+  s_f7ea149479b579::t_3077a4e400de7c 488-510,516-522
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "03f6f923fe0ede8aaed3029befcfdc0226cd5b99",
+  "prompts": {},
+  "sessions": {
+    "s_194086a4bdcded": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f3013453-0e76-4dfe-a5e0-9e4810a92df6",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Francis Gutiérrez <fragudev@gmail.com>"
+    },
+    "s_f7ea149479b579": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a9ed9650eb4e87a75",
+        "model": "unknown"
+      },
+      "human_author": "Francis Gutiérrez <fragudev@gmail.com>"
+    }
+  }
+}
