@@ -485,12 +485,39 @@ describe("ForeverBiSModel", function()
                     slot = "Head",
                     key = "Head",
                     items = {
-                        { id = 11, name = "Hood", source = "Leatherworking (100)" },
-                        { name = "Cap", source = "Where it comes from" },
+                        {
+                            id = 11,
+                            name = "Hood",
+                            source = "Leatherworking (100)",
+                            sourceInfo = { kind = "profession", text = "Leatherworking (100)" },
+                        },
+                        {
+                            name = "Cap",
+                            source = "Where it comes from",
+                            sourceInfo = { kind = "unknown", text = "Where it comes from" },
+                        },
                     },
                 },
-                { slot = "Neck", key = "Neck", items = { { id = 12, name = "Amulet", source = "Quest: A" } } },
+                {
+                    slot = "Neck",
+                    key = "Neck",
+                    items = {
+                        {
+                            id = 12,
+                            name = "Amulet",
+                            source = "Quest: A",
+                            sourceInfo = { kind = "quest", text = "Quest: A" },
+                        },
+                    },
+                },
             }, ForeverBiSModel.gridSlots("druid", "lvl30"))
+        end)
+
+        it("exposes the raw source table as sourceInfo and keeps the source text unchanged", function()
+            load(fixture())
+            local hood = ForeverBiSModel.gridSlots("druid", "lvl30")[1].items[1]
+            assert.are.equal("Leatherworking (100)", hood.source)
+            assert.are.same({ kind = "profession", text = "Leatherworking (100)" }, hood.sourceInfo)
         end)
 
         it("keeps at most the limit of items per slot, 6 by default", function()

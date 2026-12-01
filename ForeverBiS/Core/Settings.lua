@@ -258,6 +258,19 @@ function Settings.toggleTooltipOption(name)
     return account()[key]
 end
 
+--- The class or spec the tooltips are shown for: a class ("druid"), a route ("druid/feral") or nil for automatic
+--- (your own class and talents). Per character. Read-only: a view the data no longer has is ignored by the tooltip.
+function Settings.tooltipView()
+    local data = char()
+    local view = type(data) == "table" and data.tooltipView or nil
+    return type(view) == "string" and view or nil
+end
+
+--- Pass nil for automatic.
+function Settings.setTooltipView(view)
+    char().tooltipView = view
+end
+
 -- BiS stars on item buttons (account-wide, on by default). Readable before the saved variables exist.
 function Settings.bisStarsEnabled()
     local data = account()

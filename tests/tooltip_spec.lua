@@ -359,6 +359,84 @@ describe("ForeverBiS tooltips", function()
         end)
     end)
 
+    describe("tooltip view", function()
+        local function view(value, ...)
+            setup(...)
+            _G.ForeverBiSCharDB = { tooltipView = value }
+        end
+
+        after_each(function()
+            _G.ForeverBiSCharDB = nil
+        end)
+
+        it("keeps the automatic output without a saved view", function()
+            setup()
+            _G.ForeverBiSCharDB = {}
+            _G.ForeverBiSDB = { tooltipCompact = false }
+            assert.are.same(FULL_DAGGER, texts(show(1)))
+        end)
+
+        it("shows block (a) for the chosen spec instead of the talent spec", function()
+            view("rogue/subtlety")
+            assert.are.same({
+                " ",
+                "Forever BiS",
+                "BiS #3 for Subtlety (Level 20)",
+                "Source: Defias Strip Miner, The Deadmines (4.2%)",
+                "Also for: Assassination #1, Combat #1",
+                "Druid: Guardian #1, Feral #2",
+                "Warrior: Fury #3",
+                "+1 more - hold Shift",
+            }, texts(show(1)))
+        end)
+
+        it("treats the chosen spec's class as your class for blocks (b) and (c)", function()
+            view("druid/feral")
+            _G.ForeverBiSDB = { tooltipCompact = false }
+            assert.are.same({
+                " ",
+                "Forever BiS",
+                "BiS #2 for Feral (Level 20)",
+                "Source: Defias Strip Miner, The Deadmines (4.2%)",
+                "Also for: Guardian #1",
+                "Rogue: Assassination #1, Combat #1, Subtlety #3",
+                "Warrior: Fury #3",
+                "Mage: Fire #5",
+            }, texts(show(1)))
+        end)
+
+        it("lists the class's specs with the class name for a class view", function()
+            view("druid")
+            _G.ForeverBiSDB = { tooltipCompact = false }
+            assert.are.same({
+                " ",
+                "Forever BiS",
+                "Source: Defias Strip Miner, The Deadmines (4.2%)",
+                "Druid: Guardian #1, Feral #2",
+                "Rogue: Assassination #1, Combat #1, Subtlety #3",
+                "Warrior: Fury #3",
+                "Mage: Fire #5",
+            }, texts(show(1)))
+        end)
+
+        it("keeps 'Your class:' when the class view is the player's own class", function()
+            view("rogue")
+            assert.are.equal("Your class: Assassination #1, Combat #1, Subtlety #3", show(1).lines[4].text)
+        end)
+
+        it("falls back to the automatic output when the saved route no longer exists", function()
+            view("druid/vanished")
+            _G.ForeverBiSDB = { tooltipCompact = false }
+            assert.are.same(FULL_DAGGER, texts(show(1)))
+        end)
+
+        it("falls back to the automatic output when the saved class no longer exists", function()
+            view("jedi")
+            _G.ForeverBiSDB = { tooltipCompact = false }
+            assert.are.same(FULL_DAGGER, texts(show(1)))
+        end)
+    end)
+
     describe("block (c): other classes", function()
         it("shows one class-colored row per class, best class first, with every spec and rank", function()
             setup()

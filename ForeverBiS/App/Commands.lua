@@ -69,6 +69,34 @@ local function postLinks(_, rest, typed)
     return true
 end
 
+local function viewName(view)
+    local class, spec = view:match("^([^/]+)/?(.*)$")
+    local names = _G.LOCALIZED_CLASS_NAMES_MALE
+    local name = type(names) == "table" and names[string.upper(class)] or class:sub(1, 1):upper() .. class:sub(2)
+    if spec ~= "" then
+        name = name .. " - " .. (ForeverBiSModel.label(view) or spec)
+    end
+    return name
+end
+
+--- /bis tooltip view [class [spec]|auto]: shows the item tooltips for another class or spec, or back to your own.
+--- `text` is the lowercase choice and `typed` the same as typed. Always returns true (it is never a window toggle).
+function Commands.setTooltipView(text, typed)
+    if text == "" or text == "auto" then
+        Settings.setTooltipView(nil)
+        print(L["Forever BiS tooltip view: %s"]:format(L["automatic (your class and spec)"]))
+        return true
+    end
+    local view, choices = ForeverBiSModel.parseView(text)
+    if not view then
+        print(L["Unknown tooltip view '%s'. Valid choices: %s"]:format(typed, table.concat(choices, ", ")))
+        return true
+    end
+    Settings.setTooltipView(view)
+    print(L["Forever BiS tooltip view: %s"]:format(viewName(view)))
+    return true
+end
+
 --- Subcommand handlers by lowercase name. A handler gets the lowercase first argument, everything after the command
 --- in lowercase, and the same text as typed. It returns true when it handled the input; anything else falls through
 --- to toggling the window.
@@ -76,7 +104,10 @@ Commands.handlers = {
     -- /bis tooltip toggles the whole BiS tooltip block. /bis tooltip spec|specs|classes toggles one part of it (your
     -- spec, your class's other specs, other classes) and /bis tooltip compact toggles compact mode (hold Shift for the
     -- full rows). /bis tooltip all is kept as the old name of /bis tooltip classes.
-    tooltip = function(argument)
+    tooltip = function(argument, rest, typed)
+        if argument == "view" then
+            return Commands.setTooltipView(rest:match("^view%s*(.-)$"), typed:match("^%S+%s*(.-)$"))
+        end
         if argument == "all" then
             local on = Settings.toggleTooltipOption("classes")
             print(L["Forever BiS tooltips: "] .. (on and L["all classes"] or L["your class only"]))

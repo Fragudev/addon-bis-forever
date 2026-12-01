@@ -115,6 +115,11 @@ Every item tooltip (bags, equipped gear, links, vendors, the auction house and c
 Compact mode (on by default) shows two class rows; hold Shift to see them all. Each part and compact mode toggle with
 `/bis tooltip` (see [Slash commands](#slash-commands)).
 
+By default the tooltip is written for your own class and talent spec. `/bis tooltip view <class> [spec]` shows it for
+another class or spec instead (for example `/bis tooltip view druid feral`); that class counts as "your class" for the
+other parts, and its other specs are listed under the class name. `/bis tooltip view auto` goes back to your own. The
+choice is saved per character.
+
 ### BiS stars
 
 Items in your bags, the loot window and quest rewards get a star when they are BiS in your current bracket: gold for
@@ -145,6 +150,7 @@ counts. `/bis stars` turns them off.
 | `/bis tooltip specs` | Turn the line for your other specs on or off |
 | `/bis tooltip classes` | Turn the other-classes rows on or off (`/bis tooltip all` does the same) |
 | `/bis tooltip compact` | Turn compact mode on or off (hold Shift for every row) |
+| `/bis tooltip view <class> [spec]` | Show tooltips for another class or spec (`druid`, `druid feral`, `druid/feral`); `auto` or no argument returns to your own |
 | `/bis stars` | Show or hide the BiS stars on bag, loot and quest reward buttons |
 | `/bis alerts` | Turn loot alerts on or off |
 | `/bis dungeon` | Turn the dungeon notice on or off |

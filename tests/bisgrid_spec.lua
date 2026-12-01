@@ -278,6 +278,37 @@ describe("BiS window", function()
             assert.is_true(hidden)
         end)
 
+        local function hoverFirstWithSource(source)
+            WowStub.load({ class = "rogue", build = "/combat", routeChosen = true }, function(data)
+                data.sources.leveling.lists["rogue/combat"].phases.lvl30.slots[1].items[1].source = source
+            end)
+            open()
+            WowStub.fire(rows()[1].buttons[1], "OnEnter")
+            return WowStub.tooltip.lines
+        end
+
+        it("adds the source line to the hover tooltip of an item with a known source", function()
+            assert.are.same(
+                { "Source: Ragnaros (4.2%)" },
+                hoverFirstWithSource({
+                    kind = "drop",
+                    text = "Ragnaros",
+                    dropRate = 4.2,
+                })
+            )
+        end)
+
+        it("adds the crafted-by line to the hover tooltip of a profession item", function()
+            assert.are.same(
+                { "Crafted by: Leatherworking" },
+                hoverFirstWithSource({ kind = "profession", skill = "Leatherworking", text = "Leatherworking (100)" })
+            )
+        end)
+
+        it("adds no source line to the hover tooltip of an item with an unknown source", function()
+            assert.are.same({}, hoverFirstWithSource({ kind = "unknown", text = "Where it comes from" }))
+        end)
+
         it("links the item in chat on shift-click and does nothing on a plain click", function()
             WowStub.load({ class = "rogue", build = "/combat", routeChosen = true })
             open()
