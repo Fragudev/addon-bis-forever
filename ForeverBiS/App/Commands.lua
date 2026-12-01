@@ -79,12 +79,26 @@ local function viewName(view)
     return name
 end
 
+--- The tooltip view as a name: "Druid - Feral", "Druid", or the automatic text for nil.
+function Commands.tooltipViewName(view)
+    return view and viewName(view) or L["automatic (your class and spec)"]
+end
+
+--- Saves the tooltip view (a route, a class key or nil for automatic), says so in chat and redraws the window so
+--- its toggle follows. Shared by /bis tooltip view and the window's "Use in tooltips" toggle.
+function Commands.applyTooltipView(view)
+    Settings.setTooltipView(view)
+    print(L["Forever BiS tooltip view: %s"]:format(Commands.tooltipViewName(view)))
+    if ns.requestRender then
+        ns.requestRender()
+    end
+end
+
 --- /bis tooltip view [class [spec]|auto]: shows the item tooltips for another class or spec, or back to your own.
 --- `text` is the lowercase choice and `typed` the same as typed. Always returns true (it is never a window toggle).
 function Commands.setTooltipView(text, typed)
     if text == "" or text == "auto" then
-        Settings.setTooltipView(nil)
-        print(L["Forever BiS tooltip view: %s"]:format(L["automatic (your class and spec)"]))
+        Commands.applyTooltipView(nil)
         return true
     end
     local view, choices = ForeverBiSModel.parseView(text)
@@ -92,8 +106,7 @@ function Commands.setTooltipView(text, typed)
         print(L["Unknown tooltip view '%s'. Valid choices: %s"]:format(typed, table.concat(choices, ", ")))
         return true
     end
-    Settings.setTooltipView(view)
-    print(L["Forever BiS tooltip view: %s"]:format(viewName(view)))
+    Commands.applyTooltipView(view)
     return true
 end
 
