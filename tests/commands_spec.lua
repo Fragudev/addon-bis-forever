@@ -4,6 +4,7 @@ local printed, toggles
 local function loadCommands(db)
     WowStub.reset()
     _G.ForeverBiSDB = db or {}
+    _G.ForeverBiSCharDB = nil
     local ns = WowStub.loadFiles({
         "ForeverBiS_Locale.lua",
         "ForeverBiS_Data_Leveling.lua",
@@ -36,7 +37,7 @@ describe("Commands", function()
 
     after_each(function()
         _G.print = realPrint
-        _G.ForeverBiSDB = nil
+        _G.ForeverBiSDB, _G.ForeverBiSCharDB = nil, nil
     end)
 
     describe("parse", function()
@@ -164,6 +165,72 @@ describe("Commands", function()
             Commands.dispatch("tooltip nonsense")
             assert.are.equal(1, toggles)
             assert.is_nil(ForeverBiSDB.tooltip)
+        end)
+
+        it("keeps /bis tooltip view out of the window toggle and the other tooltip settings", function()
+            local Commands = loadCommands()
+            Commands.dispatch("tooltip view druid")
+            assert.are.equal(0, toggles)
+            assert.is_nil(ForeverBiSDB.tooltip)
+            assert.is_nil(ForeverBiSDB.tooltipSpec)
+        end)
+
+        it("sets the tooltip view to a class", function()
+            local Commands = loadCommands()
+            Commands.dispatch("tooltip view Druid")
+            assert.are.equal("druid", ForeverBiSCharDB.tooltipView)
+            assert.are.same({ "Forever BiS tooltip view: Druid" }, printed)
+        end)
+
+        it("accepts a spec as 'class spec' and as 'class/spec', in any case", function()
+            local Commands = loadCommands()
+            Commands.dispatch("tooltip view Druid FERAL")
+            assert.are.equal("druid/feral", ForeverBiSCharDB.tooltipView)
+            Commands.dispatch("tooltip view rogue/combat")
+            assert.are.equal("rogue/combat", ForeverBiSCharDB.tooltipView)
+            Commands.dispatch("tooltip view DRUID/Feral")
+            assert.are.equal("druid/feral", ForeverBiSCharDB.tooltipView)
+            assert.are.same({
+                "Forever BiS tooltip view: Druid - Feral",
+                "Forever BiS tooltip view: Rogue - Combat",
+                "Forever BiS tooltip view: Druid - Feral",
+            }, printed)
+        end)
+
+        it("resets the view with 'auto' and with no argument", function()
+            local Commands = loadCommands()
+            Commands.dispatch("tooltip view druid feral")
+            Commands.dispatch("tooltip view auto")
+            assert.is_nil(ForeverBiSCharDB.tooltipView)
+            Commands.dispatch("tooltip view druid")
+            Commands.dispatch("tooltip view")
+            assert.is_nil(ForeverBiSCharDB.tooltipView)
+            assert.are.equal("Forever BiS tooltip view: automatic (your class and spec)", printed[2])
+            assert.are.equal("Forever BiS tooltip view: automatic (your class and spec)", printed[4])
+        end)
+
+        it("lists the classes for an unknown class and changes nothing", function()
+            local Commands = loadCommands()
+            Commands.dispatch("tooltip view druid")
+            printed = {}
+            Commands.dispatch("tooltip view jedi")
+            assert.are.equal("druid", ForeverBiSCharDB.tooltipView)
+            assert.are.equal(1, #printed)
+            assert.is_truthy(printed[1]:find("'jedi'", 1, true))
+            assert.is_truthy(printed[1]:find("druid, hunter, mage", 1, true))
+            assert.are.equal(0, toggles)
+        end)
+
+        it("lists the specs of the class for an unknown spec and changes nothing", function()
+            local Commands = loadCommands()
+            Commands.dispatch("tooltip view druid feral")
+            printed = {}
+            Commands.dispatch("tooltip view druid combat")
+            assert.are.equal("druid/feral", ForeverBiSCharDB.tooltipView)
+            assert.are.equal(1, #printed)
+            assert.is_truthy(printed[1]:find("'druid combat'", 1, true))
+            assert.is_truthy(printed[1]:find("druid/balance, druid/feral", 1, true))
+            assert.is_nil(printed[1]:find("rogue", 1, true))
         end)
 
         it("runs a handler added to the table", function()

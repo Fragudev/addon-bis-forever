@@ -1,5 +1,6 @@
 -- The BiS grid: one row per gear slot with its top 6 items as icons, ranked left to right. An equipped item gets a
--- green border, an item the inspected player wears a blue one. Hover shows the item tooltip; shift-click links it.
+-- green border, an item the inspected player wears a blue one. Hover shows the item tooltip with its source; shift-click
+-- links it.
 local _, ns = ...
 
 local BisGrid = {}
@@ -31,9 +32,22 @@ local function scrollTo(value)
     scroll:SetVerticalScroll(offset)
 end
 
+--- The source lines for a button's item, empty when the shared formatter is not loaded yet or the item has no source.
+local function sourceLinesOf(button)
+    local tooltip = ns.Tooltip
+    if not (button.bisSource and tooltip and type(tooltip.sourceLines) == "function") then
+        return {}
+    end
+    local ok, lines = pcall(tooltip.sourceLines, button.bisSource)
+    return ok and type(lines) == "table" and lines or {}
+end
+
 local function showTooltip(button)
     GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
     GameTooltip:SetHyperlink("item:" .. button.bisItemId)
+    for _, line in ipairs(sourceLinesOf(button)) do
+        GameTooltip:AddLine(line, 0.6, 0.6, 0.6)
+    end
     GameTooltip:Show()
 end
 
@@ -88,6 +102,7 @@ local function drawItem(rowIndex, row, rank, item, worn)
     button.icon:SetTexture(Items.iconById(itemId))
     button.bisItemId, button.bisName, button.bisRow, button.bisRank, button.bisSlot =
         itemId, item.name, rowIndex, rank, row.slot
+    button.bisSource = item.sourceInfo
     button.bisMark = markOf(itemId, row.key, worn)
     paintBorder(button, button.bisMark)
 end

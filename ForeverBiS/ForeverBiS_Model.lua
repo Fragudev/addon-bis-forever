@@ -132,6 +132,68 @@ function Model.bracketForLevel(route, level)
     return chosen and chosen.id or Model.defaultPhase(route)
 end
 
+--- The classes of the active source that have a list, sorted ("druid", "rogue"...).
+function Model.classKeys()
+    local keys, seen = {}, {}
+    for _, route in ipairs(Model.routes()) do
+        local class = route:match("^([^/]+)/")
+        if class and not seen[class] then
+            seen[class] = true
+            keys[#keys + 1] = class
+        end
+    end
+    return keys
+end
+
+--- A saved or typed tooltip view when the active source still has it: a route ("druid/feral") or a class
+--- ("druid"). Returns the view and whether it is a route, or nil for anything else.
+function Model.knownView(view)
+    if type(view) ~= "string" then
+        return nil
+    end
+    for _, route in ipairs(Model.routes()) do
+        if route == view then
+            return view, true
+        end
+    end
+    for _, class in ipairs(Model.classKeys()) do
+        if class == view then
+            return view, false
+        end
+    end
+    return nil
+end
+
+--- Reads a typed view such as "druid", "druid feral", "druid/feral" or "Druid Beast Mastery" (class, then the spec's
+--- key or label, in any case). Returns the view and whether it is a route; or nil and the valid choices for the part
+--- that did not match (the classes, or the routes of the class).
+function Model.parseView(text)
+    local words = string.lower(type(text) == "string" and text or ""):gsub("/", " "):gsub("%s+", " ")
+    words = words:match("^ ?(.-) ?$")
+    local class, spec = words:match("^(%S+) ?(.*)$")
+    if not class then
+        return nil, Model.classKeys()
+    end
+    if not Model.knownView(class) then
+        return nil, Model.classKeys()
+    end
+    if spec == "" then
+        return class, false
+    end
+    local choices = {}
+    for _, route in ipairs(Model.routes()) do
+        if route:match("^([^/]+)/") == class then
+            choices[#choices + 1] = route
+            local key = route:match("/(.+)$")
+            local label = Model.label(route)
+            if spec == key or (label and spec == string.lower(label)) then
+                return route, true
+            end
+        end
+    end
+    return nil, choices
+end
+
 function Model.label(route)
     local label = routeEntry(route).label
     return type(label) == "string" and label or nil
@@ -180,9 +242,10 @@ function Model.list(route, phaseId)
     return { title = phase.title, slots = slots }
 end
 
---- The rows of the BiS window for a route and phase: { { slot, key, items = { { id, name, source }, ... } }, ... } in
---- list order, with at most `limit` items per slot (6 by default). `key` is the canonical slot key (see slotKey) and
---- `source` the source text. Empty for a route or phase without data.
+--- The rows of the BiS window for a route and phase: { { slot, key, items = { { id, name, source, sourceInfo }, ... } }, ... }
+--- in list order, with at most `limit` items per slot (6 by default). `key` is the canonical slot key (see slotKey),
+--- `source` the source text and `sourceInfo` the raw source table (nil when the item has none). Empty for a route or
+--- phase without data.
 function Model.gridSlots(route, phaseId, limit)
     limit = limit or 6
     phaseId = phaseId or Model.defaultPhase(route)
@@ -200,6 +263,7 @@ function Model.gridSlots(route, phaseId, limit)
                         id = type(item.id) == "number" and item.id or nil,
                         name = item.name,
                         source = sourceText(item.source),
+                        sourceInfo = type(item.source) == "table" and item.source or nil,
                     }
                 end
             end

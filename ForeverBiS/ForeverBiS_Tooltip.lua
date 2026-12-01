@@ -1,7 +1,8 @@
 -- Adds Forever BiS lines to item tooltips anywhere in the game. Every failure is silent: a tooltip must never error.
 -- The block has three parts, each one can be turned off: (a) the player's spec (rank in the current bracket, or the
 -- brackets that list it) with the item's source, (b) the other specs of the player's class, (c) the other classes as
--- one row per class. Compact mode caps the class rows; holding Shift shows them all.
+-- one row per class. Compact mode caps the class rows; holding Shift shows them all. /bis tooltip view shows them
+-- for another class or spec instead of the player's own.
 local _, ns = ...
 
 local COMPACT_ROWS = 2
@@ -111,6 +112,11 @@ local function sourceLines(entries)
     return {}
 end
 
+--- The source lines of one data row's source table ({ source } wraps it as an entry), shared with the BiS grid.
+function Tooltip.sourceLines(source)
+    return sourceLines({ { source = source } })
+end
+
 --- Block (a): the player's spec in its bracket, otherwise the brackets that list it, otherwise "not BiS".
 local function specLines(route, label)
     if not route then
@@ -210,8 +216,17 @@ local function blockLines(itemId, itemName)
     if not model or not model.bisEntries or not token then
         return {}
     end
-    local myClass = string.lower(token)
-    local myRoute = ns.Player.specRoute(token)
+    local myClass, myRoute
+    local view, isRoute
+    if model.knownView then
+        view, isRoute = model.knownView(ns.Settings.tooltipView())
+    end
+    if view then
+        myClass, myRoute = view:match("^[^/]+"), isRoute and view or nil
+    else
+        myClass, myRoute = string.lower(token), ns.Player.specRoute(token)
+    end
+    local foreign = myClass ~= string.lower(token)
     local byRoute, order = routesFor(model, itemId, itemName, playerLevel())
 
     local otherSpecs = {}
@@ -226,8 +241,15 @@ local function blockLines(itemId, itemName)
 
     local others = {}
     if #specs > 0 then
-        local format = myRoute and ns.L["Also for: %s"] or ns.L["Your class: %s"]
-        others[#others + 1] = { format:format(specList(specs)), OTHER_RANK }
+        local text
+        if myRoute then
+            text = ns.L["Also for: %s"]:format(specList(specs))
+        elseif foreign then
+            text = ns.L["%s: %s"]:format(className(string.upper(myClass), myClass), specList(specs))
+        else
+            text = ns.L["Your class: %s"]:format(specList(specs))
+        end
+        others[#others + 1] = { text, OTHER_RANK }
     end
     local shown = expanded() and #rows or math.min(#rows, COMPACT_ROWS)
     for index = 1, shown do
